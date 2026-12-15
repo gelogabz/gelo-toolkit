@@ -1,0 +1,11 @@
+{
+  "name": "gelo-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first browser tools for my web projects.",
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

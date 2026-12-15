@@ -1,0 +1,31 @@
+/* Inner SVG markup for the icon set. All icons share a 24×24 box,
+   no fill, 1.7px stroke, round caps and joins. */
+
+export const ICONS = {
+  contrast: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/>',
+  palette: '<path d="M12 3.2c2.4 2.5 6 6.3 6 9.8a6 6 0 0 1-12 0c0-3.5 3.6-7.3 6-9.8Z"/>',
+  type: '<path d="M3.5 19 9 5l5.5 14"/><path d="M5.6 14.2h6.8"/><path d="M16.5 19v-5a3 3 0 0 1 6 0v5"/>',
+  text: '<path d="M4 6h16M4 10.5h16M4 15h11M4 19.5h7"/>',
+  case: '<path d="M3 18 7.5 6 12 18"/><path d="M4.7 14h5.6"/><path d="M15 11.5a3 3 0 0 1 6 0V18"/><path d="M21 14.5h-2.5a1.75 1.75 0 0 0 0 3.5H21"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>',
+  json: '<path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/>',
+  csv: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 19h4"/>',
+  diff: '<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v4h4"/><path d="M9.5 12h3M11 10.5v3"/><path d="M9.5 17h3"/>',
+  encode: '<path d="m9 8-4 4 4 4"/><path d="m15 8 4 4-4 4"/><path d="M13 5l-2 14"/>',
+  tag: '<path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.6"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-4.5-4.5L5 21"/>',
+  aspect: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M7.5 12h9"/><path d="m9.5 10-2 2 2 2"/><path d="m14.5 10 2 2-2 2"/>',
+  ruler: '<path d="m3 15 12-12 6 6-12 12H3z"/><path d="m7 11 2 2M11 7l2 2M15 3l2 2"/>',
+  swap: '<path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>',
+  percent: '<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+  calculator: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7.5h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+  hash: '<path d="M4.5 9h15M3.5 15h15M10 3.5 8 20.5M16 3.5l-2 17"/>',
+  uuid: '<path d="M9 4H6.5A2.5 2.5 0 0 0 4 6.5v3M15 4h2.5A2.5 2.5 0 0 1 20 6.5v3M9 20H6.5A2.5 2.5 0 0 1 4 17.5v-3M15 20h2.5a2.5 2.5 0 0 0 2.5-2.5v-3"/><path d="M8.5 12h7"/>',
+  key: '<circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8-8M16.5 7l2 2M14 9.5l2 2"/>',
+  sequence: '<path d="M4 19V4M4 19h16"/><circle cx="8" cy="15" r="1.4"/><circle cx="12.5" cy="10.5" r="1.4"/><circle cx="17" cy="13" r="1.4"/><circle cx="20.5" cy="7" r="1.4"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
+  upload: '<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/>',
+  markdown: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6.5 15.5v-7l2.5 3 2.5-3v7"/><path d="M16 8.5v7"/><path d="m13.8 13.2 2.2 2.4 2.2-2.4"/>',
+  currency: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10"/><path d="M14.8 9.4A2.7 2.7 0 0 0 12.2 8h-.5a2.1 2.1 0 0 0-.5 4.1l2.1.5a2.1 2.1 0 0 1-.5 4.1h-.5a2.7 2.7 0 0 1-2.6-1.4"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+};

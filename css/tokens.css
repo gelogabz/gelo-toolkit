@@ -1,0 +1,74 @@
+/* Design tokens. Two themes, one shape language. */
+
+:root {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+
+  --radius-sm: 7px;
+  --radius: 10px;
+  --radius-lg: 14px;
+
+  --rail-width: 264px;
+  --content-width: 1040px;
+
+  --shadow-pop: 0 18px 50px -20px rgb(0 0 0 / 0.55);
+  --transition: 160ms ease;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c1117;
+  --rail: #0f151c;
+  --surface: #131b24;
+  --surface-2: #18222d;
+  --input-bg: #0e161e;
+  --border: #26323f;
+  --border-strong: #37475a;
+  --text: #e8eef6;
+  --text-soft: #c2cedb;
+  --muted: #93a3b5;
+  --accent: #4ade80;
+  --accent-hover: #6ee7a0;
+  --accent-ink: #052e16;
+  --accent-soft: rgb(74 222 128 / 0.12);
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / 0.12);
+  --warn: #fbbf24;
+  --focus: #4ade80;
+  --focus-ring: rgb(74 222 128 / 0.28);
+  --dot: #1e2935;
+  --swatch-edge: rgb(255 255 255 / 0.14);
+  --selection: rgb(74 222 128 / 0.28);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f6f3;
+  --rail: #eef0eb;
+  --surface: #ffffff;
+  --surface-2: #f0f2ed;
+  --input-bg: #ffffff;
+  --border: #d8ddd4;
+  --border-strong: #b7c0b3;
+  --text: #101820;
+  --text-soft: #33414e;
+  --muted: #55636f;
+  --accent: #067647;
+  --accent-hover: #05603a;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3f5ec;
+  --danger: #b42318;
+  --danger-soft: #fee4e2;
+  --warn: #92400e;
+  --focus: #067647;
+  --focus-ring: rgb(6 118 71 / 0.22);
+  --dot: #dbe0d7;
+  --swatch-edge: rgb(0 0 0 / 0.14);
+  --selection: rgb(6 118 71 / 0.18);
+}
