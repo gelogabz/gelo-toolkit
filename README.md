@@ -1,8 +1,8 @@
 # Gelo's Toolkit
 
-Twenty-three small browser tools I use in my work, grouped by role: Knowledge Management, Enablement / Instructional Design / Training, Web Development (full-stack), Technical Writing / Blogging, and a small Everyday bucket. Contrast checks, color conversion, fluid type math, text counts, case conversion, Markdown tables, Markdown to plain or rich text, JSON and CSV formatting, diffs, Base64/URL/HTML encoding, meta tag generation, image resizing, aspect ratios, unit conversion, currency at live rates, percentages, px/rem, a calculator, hashes, UUIDs, JWT decoding, and test-data sequences.
+Twenty-four small browser tools I use in my work, grouped by role: Knowledge Management, Enablement / Instructional Design / Training, Web Development (full-stack), Technical Writing / Blogging, and a small Everyday bucket. Contrast checks, color conversion, fluid type math, text counts, case conversion, Markdown tables, Markdown to plain or rich text, JSON and CSV formatting, diffs, Base64/URL/HTML encoding, meta tag generation, image resizing, aspect ratios, unit conversion, currency at live rates, salary conversion across pay periods, percentages, px/rem, a calculator, hashes, UUIDs, JWT decoding, and test-data sequences.
 
-Everything runs in the tab. No uploads, no accounts, no build step. One tool, the currency converter, asks a public rate service for the latest table; nothing you type is sent.
+Everything runs in the tab. No uploads, no accounts, no build step. Two tools, the currency converter and the salary converter, ask a public rate service for the latest table; nothing you type is sent.
 
 ## Run it locally
 
@@ -49,8 +49,9 @@ js/app.js             hash router, search, theme, recent tools
 js/registry.js        tool list, role categories, lookups
 js/ui.js              DOM helpers: fields, buttons, output boxes, toast
 js/icons.js           24×24 SVG icon paths
-js/lib/               pure logic: color, text, data, units, misc, markdown, currency
-js/tools/             one module per category, 23 tool definitions
+js/rates.js           shared exchange-rate fetch and cache
+js/lib/               pure logic: color, text, data, units, misc, markdown, currency, salary
+js/tools/             one module per category, 24 tool definitions
 tests/lib.test.mjs    unit tests for every lib
 legacy/               the two 2022 projects this replaced, untouched
 ```
@@ -64,5 +65,5 @@ To add a tool, add an object to the right `js/tools/*.js` file with `id`, `name`
 - Image conversion uses `createImageBitmap` and canvas `toBlob`; files never leave the browser. The JPEG background fill applies to JPEG output only.
 - Hashing uses Web Crypto. JWT decoding does not verify signatures.
 - The color tools take solid colors only; alpha is rejected instead of ignored.
-- **The currency converter is the only tool that uses the network.** It requests a rate table from `open.er-api.com`, falling back to `api.frankfurter.app`, and keeps the last copy in `localStorage` under `gelo-toolkit-rates` so the tool still works offline. No input is sent.
+- **The currency and salary converters are the only tools that use the network.** They share one rate table from `open.er-api.com`, falling back to `api.frankfurter.app`, and keep the last copy in `localStorage` under `gelo-toolkit-rates` so both tools still work offline. No input is sent.
 - Markdown conversion is a small reader in `js/lib/markdown.js`, not a full CommonMark implementation. It reads ATX headings, paragraphs, fenced code, blockquotes, nested lists, GFM tables, rules, and the usual inline marks. Raw HTML in the source is kept as literal text, and only `http`, `https`, `mailto`, and `tel` links survive, so a pasted `javascript:` URL cannot reach the preview or the clipboard.

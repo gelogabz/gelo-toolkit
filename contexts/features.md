@@ -1,6 +1,6 @@
 # gelo-toolkit — features
 
-State as of 2026-12-16. 23 tools, 5 role-based categories, one shell. Tools can belong to more than one role; the first role listed is the primary one (used for the breadcrumb and the accent tag).
+State as of 2026-12-17. 24 tools, 5 role-based categories, one shell. Tools can belong to more than one role; the first role listed is the primary one (used for the breadcrumb and the accent tag).
 
 ## Shell
 
@@ -39,6 +39,7 @@ State as of 2026-12-16. 23 tools, 5 role-based categories, one shell. Tools can 
 | Web Development, Enablement, Technical Writing | Aspect ratio calculator | `aspect-ratio` | Simplified ratio, shape preview, scale to a target width or height |
 | Everyday | Unit converter | `unit-converter` | Length, mass, temperature, data size, time, with an all-units table and a decimals control (Auto or 0–6) |
 | Everyday | Currency converter | `currency` | Live rates for 160+ currencies, amount converted to every one, unit rate line, decimals control; falls back to the last saved table offline |
+| Everyday | Salary converter | `salary` | Gross pay across hourly, daily, weekly, bi-weekly, semi-monthly, monthly, and yearly from one annual figure; custom hours/day and days/week; converts every period into a second currency using the shared rate table |
 | Everyday, Enablement | Percentage calculator | `percentage` | X% of Y, X is what percent of Y, percent change |
 | Web Development | PX ↔ REM converter | `px-rem` | Two-way conversion at a custom root size, common-size table |
 | Everyday | Quick calculator | `calculator` | Keypad plus keyboard, history, safe parser, implicit multiplication like `2(3+4)` |
@@ -49,8 +50,9 @@ State as of 2026-12-16. 23 tools, 5 role-based categories, one shell. Tools can 
 
 ## Deliberate limits
 
-- Everything is client-side except the currency rate fetch; there is no account, sync, or saved history.
-- **The currency converter is the only tool that touches the network.** It requests `open.er-api.com/v6/latest/USD`, falls back to `api.frankfurter.app`, and caches the result in `localStorage` under `gelo-toolkit-rates`. If both fail it uses that cache and says so; with no cache it shows an error and a retry button. Rates are provider data, not financial advice.
+- Everything is client-side except the shared currency rate fetch; there is no account, sync, or saved history.
+- **The currency and salary converters are the only tools that touch the network.** They share `open.er-api.com/v6/latest/USD`, fall back to `api.frankfurter.app`, and cache the result in `localStorage` under `gelo-toolkit-rates`. If both fail they use that cache and say so; with no cache the currency tool shows an error and a retry button, and the salary tool keeps working in one currency. Rates are provider data, not financial advice.
+- The salary converter is gross only: it does not subtract tax, SSS, PhilHealth, Pag-IBIG, or any other deduction. Yearly is the base; daily and hourly use the hours-per-day and days-per-week fields, defaulting to 8 × 5 (2,080 hours and 260 days a year).
 - Markdown conversion is a small reader in `js/lib/markdown.js`, not CommonMark. Supported: ATX headings, paragraphs, fenced code, blockquotes, lists nested by indentation, GFM tables, horizontal rules, bold, italic, inline code, strikethrough, links, images, autolinks, hard breaks, and backslash escapes. Not supported: setext headings, reference links, footnotes, task lists, and raw HTML (kept as literal text).
 - Only `http`, `https`, `mailto`, and `tel` URLs reach the HTML output and the rich-text preview; anything else keeps its label and drops the link.
 - Rich copy needs a secure context and `ClipboardItem`; when unavailable it falls back to plain text and says so.

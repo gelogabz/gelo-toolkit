@@ -26,6 +26,11 @@ import {
 import { markdownToHtml, markdownToPlain, parseMarkdown } from '../js/lib/markdown.js';
 
 import {
+  DEFAULT_SCHEDULE, SALARY_PERIODS, annualSalary, convertSalaryBreakdown,
+  normalizeSchedule, periodsPerYear, salaryBreakdown
+} from '../js/lib/salary.js';
+
+import {
   aspectRatio, scaleToWidth, scaleToHeight, pxToRem, remToPx, percentOf,
   whatPercent, percentChange, fluidClamp, fluidSizeAt, rangeValues, primesUpTo,
   fibonacci, randomInts, evaluateExpression, buildMarkdownTable
@@ -476,6 +481,72 @@ test('formatMoney groups thousands and honours the decimal setting', () => {
   assert.equal(formatMoney(0.000123456, 'auto'), '0.000123');
   assert.equal(formatMoney(NaN, 2), '—');
   assert.equal(formatMoney(Infinity, 2), '—');
+});
+
+/* -------------------------------------------------------------------------- */
+/* Salary                                                                     */
+/* -------------------------------------------------------------------------- */
+
+test('periods per year use the 8/5 default', () => {
+  assert.equal(periodsPerYear('hourly'), 2080);
+  assert.equal(periodsPerYear('daily'), 260);
+  assert.equal(periodsPerYear('weekly'), 52);
+  assert.equal(periodsPerYear('biweekly'), 26);
+  assert.equal(periodsPerYear('semimonthly'), 24);
+  assert.equal(periodsPerYear('monthly'), 12);
+  assert.equal(periodsPerYear('yearly'), 1);
+  assert.equal(periodsPerYear('fortnightly'), null);
+});
+
+test('schedule changes daily and hourly counts but not weekly or longer', () => {
+  assert.equal(periodsPerYear('hourly', { hoursPerDay: 4, daysPerWeek: 4 }), 832);
+  assert.equal(periodsPerYear('daily', { hoursPerDay: 4, daysPerWeek: 4 }), 208);
+  assert.equal(periodsPerYear('weekly', { hoursPerDay: 4, daysPerWeek: 4 }), 52);
+  assert.equal(periodsPerYear('monthly', { hoursPerDay: 4, daysPerWeek: 4 }), 12);
+});
+
+test('normalizeSchedule falls back on junk and keeps the range', () => {
+  assert.deepEqual(normalizeSchedule(), DEFAULT_SCHEDULE);
+  assert.deepEqual(normalizeSchedule({ hoursPerDay: 0, daysPerWeek: 9 }), DEFAULT_SCHEDULE);
+  assert.deepEqual(normalizeSchedule({ hoursPerDay: 25, daysPerWeek: 0 }), DEFAULT_SCHEDULE);
+  assert.deepEqual(normalizeSchedule({ hoursPerDay: '6', daysPerWeek: '3' }), { hoursPerDay: 6, daysPerWeek: 3 });
+});
+
+test('annualSalary and salaryBreakdown agree at every period', () => {
+  const annual = annualSalary(50000, 'monthly');
+  assert.equal(annual, 600000);
+
+  const monthly = salaryBreakdown(annual);
+  assert.equal(monthly.monthly, 50000);
+  assert.equal(monthly.semimonthly, 25000);
+  assert.equal(monthly.biweekly, 600000 / 26);
+  assert.equal(monthly.weekly, 600000 / 52);
+  assert.equal(monthly.daily, 600000 / 260);
+  assert.equal(monthly.hourly, 600000 / 2080);
+
+  for (const { id } of SALARY_PERIODS) {
+    assert.ok(Math.abs(monthly[id] * periodsPerYear(id) - annual) < 1e-9);
+  }
+});
+
+test('salary math rejects negative and non-finite amounts', () => {
+  assert.equal(annualSalary(-1, 'monthly'), null);
+  assert.equal(annualSalary('nope', 'monthly'), null);
+  assert.equal(annualSalary(1, 'fortnightly'), null);
+  assert.equal(salaryBreakdown(-1), null);
+  assert.equal(salaryBreakdown(NaN), null);
+  assert.equal(annualSalary(0, 'monthly'), 0);
+});
+
+test('convertSalaryBreakdown converts every period', () => {
+  const rates = { PHP: 64, USD: 1 };
+  const source = salaryBreakdown(640000);
+  const converted = convertSalaryBreakdown(source, 'PHP', 'USD', rates);
+
+  assert.equal(converted.yearly, 10000);
+  assert.ok(Math.abs(converted.monthly - 833.3333333333334) < 1e-9);
+  assert.equal(convertSalaryBreakdown(source, 'PHP', 'ZZZ', rates), null);
+  assert.equal(convertSalaryBreakdown(null, 'PHP', 'USD', rates), null);
 });
 
 /* -------------------------------------------------------------------------- */

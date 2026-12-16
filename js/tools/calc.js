@@ -5,8 +5,12 @@ import {
   pxToRem, remToPx, percentOf, whatPercent, percentChange, evaluateExpression
 } from '../lib/misc.js';
 import {
-  BASE_CODE, currenciesOf, convertCurrency, currencyName, formatMoney, normalizeRates, unitRate
+  BASE_CODE, COMMON_CODES, currenciesOf, convertCurrency, currencyName, formatMoney, unitRate
 } from '../lib/currency.js';
+import {
+  SALARY_PERIODS, annualSalary, convertSalaryBreakdown, normalizeSchedule, salaryBreakdown
+} from '../lib/salary.js';
+import { describeRates, loadRates } from '../rates.js';
 import {
   h, field, input, select, btn, panel, copyButton, icon, isTypingTarget, debounce
 } from '../ui.js';
@@ -455,13 +459,6 @@ const calculatorTool = {
   }
 };
 
-const RATE_SOURCES = [
-  { label: 'exchangerate-api.com', url: 'https://open.er-api.com/v6/latest/USD' },
-  { label: 'frankfurter.app', url: 'https://api.frankfurter.app/latest?from=USD' }
-];
-
-const RATES_KEY = 'gelo-toolkit-rates';
-
 const currencyTool = {
   id: 'currency',
   name: 'Currency converter',
@@ -553,67 +550,17 @@ const currencyTool = {
       );
     };
 
-    const readCache = () => {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(RATES_KEY) || 'null');
-        if (!parsed || !parsed.rates) return null;
-        return parsed;
-      } catch {
-        return null;
-      }
-    };
-
-    const writeCache = (payload) => {
-      try {
-        localStorage.setItem(RATES_KEY, JSON.stringify(payload));
-      } catch {
-        /* Storage can be unavailable; the rates still work for this visit. */
-      }
-    };
-
-    const describe = (payload, live) => {
-      const when = payload.date ? new Date(payload.date) : null;
-      const stamp = when && !Number.isNaN(when.getTime())
-        ? when.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
-        : 'an unknown date';
-      const count = Object.keys(payload.rates).length;
-      status.textContent = live
-        ? `Live rates from ${payload.source || 'the rate service'}, dated ${stamp}. ${count} currencies.`
-        : `Live rates were unavailable, so this is the last copy saved in this browser (${stamp}).`;
-    };
-
     const load = async ({ silent = false } = {}) => {
       if (!silent) {
         status.textContent = 'Fetching live rates…';
         error.hidden = true;
       }
 
-      for (const source of RATE_SOURCES) {
-        try {
-          const response = await fetch(source.url, { cache: 'no-store' });
-          if (!response.ok) continue;
-
-          const payload = normalizeRates(await response.json());
-          if (!payload) continue;
-
-          payload.source = source.label;
-          payload.fetchedAt = new Date().toISOString();
-          rates = payload;
-          writeCache(payload);
-          fillPickers();
-          describe(payload, true);
-          update();
-          return;
-        } catch {
-          /* Try the next source. */
-        }
-      }
-
-      const cached = readCache();
-      if (cached) {
-        rates = cached;
+      const result = await loadRates();
+      if (result) {
+        rates = result.payload;
         fillPickers();
-        describe(cached, false);
+        status.textContent = describeRates(result.payload, result.live);
         update();
         return;
       }
@@ -664,4 +611,164 @@ const currencyTool = {
   }
 };
 
-export const calcTools = [unitsTool, percentTool, remTool, calculatorTool, currencyTool];
+const salaryTool = {
+  id: 'salary',
+  name: 'Salary converter',
+  roles: ['everyday'],
+  blurb: 'Gross pay across hourly, daily, weekly, bi-weekly, semi-monthly, monthly, and yearly, in two currencies.',
+  keywords: ['salary', 'pay', 'wage', 'hourly', 'daily', 'weekly', 'biweekly', 'semi-monthly', 'monthly', 'yearly', 'annual', 'gross', 'income', 'remote', 'php', 'usd'],
+  icon: 'currency',
+
+  render(root) {
+    const amount = input({ type: 'number', step: 'any', min: '0', value: '50000', class: 'input-mono' });
+    const period = select(SALARY_PERIODS.map(({ id, label }) => [id, label]), { value: 'monthly' });
+    const fromSelect = select([], {});
+    const toSelect = select([], {});
+    const hours = input({ type: 'number', step: 'any', min: '0', max: '24', value: '8', class: 'input-mono' });
+    const days = input({ type: 'number', step: 'any', min: '0', max: '7', value: '5', class: 'input-mono' });
+
+    const status = h('span', { class: 'small muted' });
+    const error = h('p', { class: 'error', hidden: true });
+    const scheduleHint = h('p', { class: 'field-hint' });
+    const tableWrap = h('div', { class: 'table-wrap' });
+
+    let rates = null;
+    let plain = '';
+
+    const fillPickers = () => {
+      const codes = rates ? currenciesOf(rates.rates) : COMMON_CODES;
+      const previousFrom = fromSelect.value;
+      const previousTo = toSelect.value;
+
+      const options = codes.map((code) => [code, `${code} — ${currencyName(code)}`]);
+      fromSelect.replaceChildren(...options.map(([value, label]) => h('option', { value, text: label })));
+      toSelect.replaceChildren(...options.map(([value, label]) => h('option', { value, text: label })));
+
+      fromSelect.value = codes.includes(previousFrom) ? previousFrom : (codes.includes('PHP') ? 'PHP' : codes[0]);
+      toSelect.value = codes.includes(previousTo) ? previousTo : (codes.includes('USD') ? 'USD' : codes[1] || codes[0]);
+    };
+
+    const update = () => {
+      const schedule = normalizeSchedule({ hoursPerDay: hours.value, daysPerWeek: days.value });
+      const hoursPerYear = schedule.hoursPerDay * schedule.daysPerWeek * 52;
+      scheduleHint.textContent = `At ${schedule.hoursPerDay} hours a day, ${schedule.daysPerWeek} days a week: ${formatMoney(hoursPerYear, 0)} working hours and ${formatMoney(schedule.daysPerWeek * 52, 0)} working days a year.`;
+
+      const annual = annualSalary(amount.value, period.value, schedule);
+      if (annual == null) {
+        plain = '';
+        tableWrap.replaceChildren(h('p', { class: 'field-hint', text: 'Enter a salary amount to see every pay period.' }));
+        return;
+      }
+
+      const source = salaryBreakdown(annual, schedule);
+      const from = fromSelect.value;
+      const to = toSelect.value;
+      const canConvert = Boolean(rates) && from !== to;
+      const converted = canConvert ? convertSalaryBreakdown(source, from, to, rates.rates) : null;
+
+      tableWrap.replaceChildren(
+        h('table', { class: 'table' },
+          h('thead', {}, h('tr', {},
+            h('th', { text: 'Pay period' }),
+            h('th', { text: `Gross (${from})` }),
+            converted ? h('th', { text: `Gross (${to})` }) : null
+          )),
+          h('tbody', {},
+            ...SALARY_PERIODS.map(({ id, label }) =>
+              h('tr', {},
+                h('td', { text: label }),
+                h('td', { class: 'num mono', text: formatMoney(source[id], 2) }),
+                converted ? h('td', { class: 'num mono', text: formatMoney(converted[id], 2) }) : null
+              )
+            )
+          )
+        )
+      );
+
+      const periodLabel = SALARY_PERIODS.find(({ id }) => id === period.value)?.label || 'Pay';
+      plain = [
+        `Gross pay, ${periodLabel.toLowerCase()}: ${formatMoney(Number(amount.value), 2)} ${from}`,
+        ''
+      ].concat(
+        SALARY_PERIODS.map(({ id, label }) =>
+          `${label}: ${formatMoney(source[id], 2)} ${from}${converted ? ` (${formatMoney(converted[id], 2)} ${to})` : ''}`
+        )
+      ).join('\n');
+    };
+
+    const load = async ({ silent = false } = {}) => {
+      if (!silent) {
+        status.textContent = 'Fetching live rates…';
+        error.hidden = true;
+      }
+
+      const result = await loadRates();
+      if (result) {
+        rates = result.payload;
+        fillPickers();
+        status.textContent = describeRates(result.payload, result.live);
+        error.hidden = true;
+      } else {
+        rates = null;
+        status.textContent = 'No rate table available, so amounts stay in one currency.';
+        error.hidden = false;
+        error.textContent = 'Could not reach a rate service. Check your connection and try again.';
+      }
+
+      update();
+    };
+
+    const refreshBtn = btn('Refresh rates', () => load(), { variant: 'ghost', size: 'sm' });
+
+    const swap = btn([icon('swap'), h('span', { text: 'Swap' })], () => {
+      const from = fromSelect.value;
+      fromSelect.value = toSelect.value;
+      toSelect.value = from;
+      update();
+    }, { variant: 'ghost', size: 'sm' });
+
+    amount.addEventListener('input', debounce(update, 140));
+    period.addEventListener('change', update);
+    fromSelect.addEventListener('change', update);
+    toSelect.addEventListener('change', update);
+    hours.addEventListener('input', debounce(update, 140));
+    days.addEventListener('input', debounce(update, 140));
+
+    root.append(
+      panel('Salary',
+        h('div', { class: 'cols cols-2' },
+          field('Amount', amount),
+          field('Pay period', period),
+          field('From currency', fromSelect),
+          field('To currency', toSelect)
+        ),
+        h('div', { class: 'row row-between row-wrap' },
+          h('p', { class: 'field-hint', text: 'Gross pay only: no tax, contributions, or other deductions are subtracted.' }),
+          swap
+        )
+      ),
+      panel('Work schedule',
+        h('div', { class: 'cols cols-2' },
+          field('Hours per day', hours),
+          field('Days per week', days)
+        ),
+        scheduleHint
+      ),
+      panel('Every pay period',
+        h('div', { class: 'row row-between row-wrap' },
+          status,
+          h('div', { class: 'row row-wrap' }, refreshBtn, copyButton(() => plain))
+        ),
+        error,
+        tableWrap,
+        h('p', { class: 'field-hint', text: 'Yearly is the base: monthly is yearly ÷ 12, semi-monthly ÷ 24, bi-weekly ÷ 26, weekly ÷ 52. Daily and hourly use the schedule above. Currency conversion shares the currency converter’s rate table.' })
+      )
+    );
+
+    fillPickers();
+    update();
+    load({ silent: true });
+  }
+};
+
+export const calcTools = [unitsTool, percentTool, remTool, calculatorTool, currencyTool, salaryTool];
